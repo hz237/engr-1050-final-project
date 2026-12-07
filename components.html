@@ -23,40 +23,119 @@
   <section class="hero page-hero">
     <div class="container">
       <p class="eyebrow">Build</p>
-      <h1>Four parts. One frame at a time.</h1>
+      <h1>The parts behind each frame.</h1>
       <p class="lede">The Raspberry Pi controls the camera, waits for a GPIO button press, and stores each image in sequence.</p>
+      <nav class="component-nav" aria-label="Components on this page">
+        <a href="#button">Pushbutton</a><a href="#camera">Camera</a><a href="#capture">Python</a><a href="#render">Render</a>
+      </nav>
     </div>
   </section>
 
   <section class="section">
-    <div class="container component-list">
-      <article class="component" id="camera">
-        <p class="component-num">01 / CAMERA</p>
-        <h2>Camera Module</h2>
-        <p>Connect the camera ribbon before powering on. Check the preview with <code>rpicam-hello</code>; capture a test image with <code>rpicam-still -o test.jpg</code>.</p>
-        <p class="note">If the preview is upside down, the tutorial covers changing camera orientation in software.</p>
+    <div class="container component-sections">
+      <article class="component" id="button">
+        <p class="component-num">01 / INPUT</p>
+        <h2>Pushbutton, breadboard, and jumper wires</h2>
+        <div class="component-layout">
+          <div class="component-description">
+        <p>The momentary button connects GPIO&nbsp;17 to GND through the breadboard and jumper wires. The button lets us request a photo while leaving the camera in place.</p>
+        <p>Our script uses <code>Button(17, bounce_time=0.1)</code> to debounce the input. It waits for a press, takes a photo, then waits for release before accepting another press.</p>
+
+          </div>
+          <div class="component-evidence">
+        <figure class="frame">
+          <img src="media/pushbutton-wiring.png" alt="Pushbutton wiring diagram: one button contact connects to GPIO 17, and the other connects to GND on the Raspberry Pi." width="1000" height="375" loading="lazy">
+          <figcaption>Button wiring: the orange lead connects GPIO 17 to one side of the button, and the black lead connects the other side to GND. Diagram from the <a href="https://github.com/raspberrypilearning/push-button-stop-motion/blob/master/en/step_4.md">Raspberry Pi Foundation tutorial</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption>
+        </figure>
+        <p>Pressing the button completes the connection between GPIO 17 and ground. <code>gpiozero</code> detects that press and the script captures the next numbered photo.</p>
+        <a class="text-link" href="#camera-circuit">See the full circuit and camera preview below &darr;</a>
+          </div>
+        </div>
       </article>
 
-      <article class="component" id="button">
-        <p class="component-num">02 / INPUT</p>
-        <h2>Pushbutton</h2>
-        <p>Wire a momentary button between GPIO&nbsp;17 and GND using a breadboard and jumper leads. <code>gpiozero.Button(17)</code> waits for a press without polling in a busy loop.</p>
-        <p class="note">The Pi and camera should stay fixed while the subject moves between exposures.</p>
+      <article class="component" id="camera">
+        <p class="component-num">02 / CAMERA</p>
+        <h2>Camera Module</h2>
+        <div class="component-layout">
+          <div class="component-description">
+            <p>The Camera Module connects to the Raspberry Pi through a ribbon cable. The Pi runs our Python program, reads the pushbutton input, and captures still photos through <code>picamzero.Camera</code>.</p>
+            <p>We use Raspberry Pi Connect on a laptop to access the Pi desktop and run <code>animation.py</code> in Thonny. The live camera preview lets us check the scene before pressing the button for each photo.</p>
+            <p>The photo shows the complete setup together: the Raspberry Pi, camera and ribbon cable, breadboard button and jumper wires, and the laptop displaying the remote camera preview.</p>
+          </div>
+          <div class="component-evidence">
+            <figure class="frame" id="camera-circuit">
+              <img src="media/stop-motion-setup.jpg" alt="Complete stop-motion setup beside the pool table: Raspberry Pi, ribbon-connected camera, handheld breadboard button, and a laptop displaying the remote camera preview." width="1600" height="1200" loading="lazy">
+              <figcaption>Our complete capture setup, with the live camera preview visible on the laptop through Raspberry Pi Connect.</figcaption>
+            </figure>
+          </div>
+        </div>
       </article>
 
       <article class="component" id="capture">
         <p class="component-num">03 / CAPTURE</p>
-        <h2>Python and picamzero</h2>
-        <p><code>picamzero</code> controls the preview and photo capture. Save each image into a pre-created <code>animation</code> folder with a zero-padded number so files sort in frame order.</p>
-        <a class="text-link" href="code/stop_motion.py">Open capture script &rarr;</a>
+        <h2>Python, picamzero, and gpiozero</h2>
+        <p>We ran <code>animation.py</code> in Thonny through Raspberry Pi Connect. The code below is transcribed from our capture-script screenshots: the first part prepares the camera and button, and the second captures a numbered photo after each press.</p>
+        <div class="component-code-grid">
+          <section aria-labelledby="code-setup-title">
+            <h3 id="code-setup-title">1. Prepare the camera and input</h3>
+            <p><code>picamzero.Camera</code> starts the preview. <code>gpiozero.Button</code> listens on GPIO 17 with a 0.1-second debounce. The script creates the output folder automatically.</p>
+            <pre><code class="language-python">import os
+os.environ[&quot;QT_QPA_PLATFORM&quot;] = &quot;xcb&quot;
+
+from picamzero import Camera
+from gpiozero import Button
+from time import sleep
+
+folder = &quot;/home/ruthzhao/stopmotion&quot;
+os.makedirs(folder, exist_ok=True)
+print(&quot;Folder created:&quot;, folder)
+
+cam = Camera()
+button = Button(17, bounce_time=0.1)
+
+frame = 0
+cam.start_preview()
+print(&quot;Ready, press button to capture frame&quot;)</code></pre>
+          </section>
+          <section aria-labelledby="code-loop-title">
+            <h3 id="code-loop-title">2. Save one frame per press</h3>
+            <p>The loop waits for a press, finds the next unused filename, saves the photo, and waits for release. The <code>:04d</code> format keeps filenames in order, while the existence check protects earlier photos.</p>
+            <pre><code class="language-python">while True:
+    button.wait_for_press()
+    filename = f&quot;{folder}/frame{frame:04d}.jpg&quot;
+    while os.path.exists(filename):
+        frame += 1
+        filename = f&quot;{folder}/frame{frame:04d}.jpg&quot;
+    cam.take_photo(filename)
+    print(f&quot;Captured {filename}&quot;)
+    frame += 1
+    button.wait_for_release()</code></pre>
+          </section>
+        </div>
+        <p class="note">The saved frames shown below are outputs of this capture workflow. Our <a href="code/stop_motion.py">downloadable capture script</a> uses <code>~/stopmotion</code> for portability and adds preview cleanup when stopped.</p>
       </article>
 
       <article class="component" id="render">
         <p class="component-num">04 / RENDER</p>
-        <h2>ffmpeg and VLC</h2>
-        <p><code>ffmpeg</code> reads <code>frame001.jpg</code>, <code>frame002.jpg</code>, and the rest in order, then encodes an MP4. VLC plays the result.</p>
-        <pre class="command"><code>ffmpeg -r 10 -i animation/frame%03d.jpg -qscale 2 animation.mp4</code></pre>
-        <p class="note">Change <code>-r 10</code> to adjust playback speed. Higher values make the same frames play faster.</p>
+        <h2>FFmpeg and video playback</h2>
+        <div class="component-layout">
+          <div class="component-description">
+        <p><code>ffmpeg</code> encodes the ordered JPEGs as a video. Our web previews use H.264 MP4; MOV copies are available for sharing. At 5 fps, each photo is displayed for 0.2 seconds.</p>
+        <pre class="command"><code>ffmpeg -framerate 5 -start_number 10 -i ~/stopmotion/frame%04d.jpg -frames:v 26 -c:v libx264 -pix_fmt yuv420p -movflags +faststart animation.mp4</code></pre>
+
+          </div>
+          <div class="component-evidence">
+        <figure class="frame">
+          <img src="media/camera-frame0027.jpg" alt="Frame 0027 from our stop-motion sequence, showing the pool balls on the table." width="820" height="616" loading="lazy">
+          <figcaption>One source photo, <code>frame0027.jpg</code>, included in the rendered animation below. FFmpeg plays these photos in filename order.</figcaption>
+        </figure>
+        <video controls playsinline preload="metadata" poster="media/stop-motion-1-poster.jpg" width="1024" height="770" aria-label="Rendered animation demonstrating FFmpeg output">
+          <source src="media/stop-motion-1.mp4?v=5" type="video/mp4">
+          <a href="media/stop-motion-1.mp4?v=5">Open the rendered animation</a>.
+        </video>
+        <p class="note">Rendered output: 26 photos, frames 0010&ndash;0035, playing for 5.2 seconds. Both animations are on the <a href="demo.html">Final Demo page</a>.</p>
+          </div>
+        </div>
       </article>
     </div>
   </section>
