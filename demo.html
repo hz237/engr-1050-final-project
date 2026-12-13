@@ -49,7 +49,7 @@
           <summary>View capture script</summary>
           <pre><code class="language-python">import os
 
-# Use the desktop preview backend shown in the Raspberry Pi screenshots.
+# Configure the X11-compatible Qt backend for camera preview.
 os.environ[&quot;QT_QPA_PLATFORM&quot;] = &quot;xcb&quot;
 
 from gpiozero import Button

@@ -91,7 +91,7 @@ os.environ[&quot;QT_QPA_PLATFORM&quot;] = &quot;xcb&quot;
 from picamzero import Camera
 from gpiozero import Button
 
-folder = os.path.expanduser(&quot;~/stopmotion&quot;);
+folder = os.path.expanduser(&quot;~/stopmotion&quot;)
 os.makedirs(folder, exist_ok=True)
 print(&quot;Folder created:&quot;, folder)
 
@@ -140,7 +140,17 @@ print(&quot;Ready, press button to capture frame&quot;)</code></pre>
         <p>Specifying the starting frame and total frame count allows multiple animations to be generated from a shared image directory.</p>
         <pre class="command"><code>ffmpeg -framerate 5 -start_number 10 -i ~/stopmotion/frame%04d.jpg -frames:v 26 -c:v libx264 -pix_fmt yuv420p -movflags +faststart animation.mp4</code></pre>
 
-
+        <div class="design-notes">
+          <h3>Rendering parameters</h3>
+          <ul>
+            <li><code>-framerate 5</code>: Sets the playback rate to 5 fps.</li>
+            <li><code>-start_number 10</code>: Selects the starting image.</li>
+            <li><code>-frames:v 26</code>: Limits the output to 26 frames.</li>
+            <li><code>-c:v libx264</code>: Uses H.264 compression.</li>
+            <li><code>-pix_fmt yuv420p</code>: Improves playback compatibility.</li>
+            <li><code>-movflags +faststart</code>: Facilitates web playback.</li>
+          </ul>
+        </div>
           </div>
           <div class="component-evidence">
         <figure class="frame">
