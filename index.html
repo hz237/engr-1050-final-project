@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Push Button Stop Motion | ENGR 1050</title>
+  <title>Stop-Motion Capture System | ENGR 1050</title>
   <meta name="description" content="Capture stop-motion frames with a Raspberry Pi camera and a GPIO button, then render them as a video.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="site-header">
   <div class="container">
-    <a class="brand" href="index.html"><span class="brand-mark">PS</span>Push Button Stop Motion</a>
+    <a class="brand" href="index.html"><span class="brand-mark">PS</span>Stop-Motion Capture System</a>
     <nav class="site-nav" aria-label="Pages">
       <a href="index.html" aria-current="page">Overview</a>
       <a href="components.html">Components</a>
-      <a href="demo.html">Final demo</a>
+      <a href="demo.html">Final Demo</a>
     </nav>
   </div>
 </header>
@@ -24,8 +24,8 @@
     <div class="container hero-grid">
       <div>
         <p class="eyebrow">ENGR 1050 &middot; Fall 2026</p>
-        <h1>Push Button Stop Motion</h1>
-        <p class="lede">Press a GPIO button to capture each frame. Move the subject, repeat, then turn the ordered photos into a video.</p>
+        <h1>Stop-Motion Capture System</h1>
+        <p class="lede">A Raspberry Pi-based imaging system that combines physical shutter control, live camera preview, automated image storage, and video processing to create stop-motion animations.</p>
       </div>
       <figure class="frame">
         <img src="media/stop-motion-setup.jpg" alt="Our Raspberry Pi camera and button setup beside the pool table, with the remote preview on a laptop." width="1600" height="1200">
@@ -39,11 +39,11 @@
       <ul class="summary">
         <li>
           <p class="eyebrow">Goal</p>
-          <p>Capture and render a stop-motion sequence with a Raspberry Pi, camera, and physical button.</p>
+          <p>Develop a button-controlled stop-motion system that captures individual frames without disturbing the camera, preserves previously captured images, and converts selected image sequences into videos.</p>
         </li>
         <li>
           <p class="eyebrow">Achieved</p>
-          <p>We captured pool-ball movements with our Raspberry Pi camera and button, then exported two stop-motion videos at 5 fps. See the <a href="demo.html">final demonstrations</a>.</p>
+          <p>We implemented a capture system with a physical pushbutton, remote camera preview, software debouncing, and sequential image storage with overwrite protection. We produced two pool-ball animations containing 26 and 22 frames, respectively, rendered at 5 fps. See the <a href="demo.html">final demonstrations</a>.</p>
         </li>
       </ul>
     </div>
@@ -58,19 +58,19 @@
       <ol class="flow">
         <li>
           <h3>Preview</h3>
-          <p><code>picamzero</code> controls the camera.</p>
+          <p>Monitor the live camera feed remotely through Raspberry Pi Connect.</p>
         </li>
         <li>
           <h3>Capture</h3>
-          <p><code>gpiozero</code> waits for a GPIO&nbsp;17 press.</p>
+          <p>Detect a physical button press through GPIO 17 and trigger image acquisition.</p>
         </li>
         <li>
           <h3>Sequence</h3>
-          <p>Python saves numbered JPEGs in <code>~/stopmotion</code>.</p>
+          <p>Store sequentially numbered JPEGs without overwriting existing images.</p>
         </li>
         <li>
           <h3>Render</h3>
-          <p><code>ffmpeg</code> assembles the frames into MOV downloads and MP4 previews.</p>
+          <p>Encode selected image sequences into videos using FFmpeg.</p>
         </li>
       </ol>
     </div>
@@ -80,26 +80,27 @@
     <div class="container split">
       <div>
         <p class="eyebrow">Setup</p>
-        <h2>What you need</h2>
+        <h2>System components</h2>
       </div>
       <ul class="checklist">
-        <li>Raspberry Pi and Camera Module</li>
-        <li>Pushbutton, breadboard, jumper leads</li>
-        <li>Python: <code>picamzero</code> and <code>gpiozero</code></li>
-        <li><code>ffmpeg</code> and a subject to animate</li>
+        <li>Raspberry Pi with Camera Serial Interface (CSI) connector and Camera Module</li>
+        <li>Pushbutton, breadboard, and jumper wires</li>
+        <li>Laptop with Raspberry Pi Connect</li>
+        <li>Python, <code>picamzero</code>, and <code>gpiozero</code></li>
+        <li><code>FFmpeg</code> for video encoding</li>
       </ul>
     </div>
   </section>
 
   <section class="section section-compact">
     <div class="container">
-      <p class="note">Adapted from the Raspberry Pi Foundation's <a href="https://projects.raspberrypi.org/en/projects/push-button-stop-motion/0">Push Button Stop Motion</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+      <p class="note">This project was adapted from the Raspberry Pi Foundation's <a href="https://projects.raspberrypi.org/en/projects/push-button-stop-motion/0">Push Button Stop Motion</a> project, licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Our implementation extends the original workflow through software debouncing, press-and-release detection, automatic directory creation, filename collision handling, and selective video rendering.</p>
     </div>
   </section>
 </main>
 
 <footer class="site-footer">
-  <div class="container"><p>ENGR 1050 &middot; Push Button Stop Motion</p></div>
+  <div class="container"><p>ENGR 1050 &middot; Stop-Motion Capture System</p></div>
 </footer>
 </body>
 </html>

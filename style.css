@@ -149,3 +149,30 @@ pre code { padding: 0; background: none; }
   .flow { gap: 20px; }
   .page-links { font-size: 13px; }
 }
+
+.design-notes {
+  margin: 1.75rem 0;
+  padding: 1.25rem 1.5rem;
+  background: #f5f8fb;
+  border-radius: 12px;
+}
+
+.design-notes h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.design-notes ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.design-notes li {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin-bottom: 0.5rem;
+}
+
+.design-notes li:last-child {
+  margin-bottom: 0;
+}

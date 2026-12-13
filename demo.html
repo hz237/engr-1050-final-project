@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Final demo | Push Button Stop Motion</title>
+  <title>Final Demo | Stop-Motion Capture System</title>
   <meta name="description" content="Capture stop-motion frames with a GPIO button and render them into a video.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="site-header">
   <div class="container">
-    <a class="brand" href="index.html"><span class="brand-mark">PS</span>Push Button Stop Motion</a>
+    <a class="brand" href="index.html"><span class="brand-mark">PS</span>Stop-Motion Capture System</a>
     <nav class="site-nav" aria-label="Pages">
       <a href="index.html">Overview</a>
       <a href="components.html">Components</a>
-      <a href="demo.html" aria-current="page">Final demo</a>
+      <a href="demo.html" aria-current="page">Final Demo</a>
     </nav>
   </div>
 </header>
@@ -22,9 +22,9 @@
 <main>
   <section class="hero page-hero">
     <div class="container">
-      <p class="eyebrow">Final demo</p>
-      <h1>Capture. Move. Repeat.</h1>
-      <p class="lede">Press the button for a frame, make a small change to the scene, and repeat. Render the numbered photos when the sequence is complete.</p>
+      <p class="eyebrow">Final Demo</p>
+      <h1>Stop-Motion System Demonstration</h1>
+      <p class="lede">We evaluated our integrated capture system by creating two pool-ball stop-motion animations using physical button input, sequential image acquisition, automated file management, and video encoding.</p>
     </div>
   </section>
 
@@ -34,16 +34,17 @@
         <p class="eyebrow">Capture loop</p>
         <h2>One press, one frame</h2>
         <ol class="demo-steps">
-          <li>Run the capture script; it creates <code>~/stopmotion</code> automatically.</li>
-          <li>Mount the camera and arrange the first scene.</li>
-          <li>Move the subject slightly, then press and release the GPIO 17 button for each photo.</li>
-          <li>Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to close the preview.</li>
-          <li>Render the numbered photos into a video at 5 frames per second.</li>
+          <li>Position the camera and arrange the initial scene.</li>
+          <li>Run the Python script and inspect the live preview.</li>
+          <li>Press and release the pushbutton to capture the initial frame.</li>
+          <li>Reposition the pool balls incrementally and repeat the capture process.</li>
+          <li>Stop the program using <kbd>Ctrl</kbd>+<kbd>C</kbd>.</li>
+          <li>Select and render the desired image sequence at 5 fps.</li>
         </ol>
       </div>
       <div class="demo-code">
         <p class="eyebrow">Python</p>
-        <p>Our capture program uses <code>picamzero.Camera</code> and <code>gpiozero.Button</code>. This <a href="code/stop_motion.py">downloadable version</a> follows the code in our Thonny screenshots, with preview cleanup when stopped.</p>
+        <p>The capture program coordinates the pushbutton and camera while automatically managing image filenames. The complete <a href="code/stop_motion.py">Python implementation</a> includes software debouncing, press-and-release detection, overwrite protection, and resource cleanup.</p>
         <details class="code">
           <summary>View capture script</summary>
           <pre><code class="language-python">import os
@@ -91,8 +92,19 @@ finally:
         <h2>Turn frames into a video</h2>
       </div>
       <div>
-        <pre class="command"><code>ffmpeg -framerate 5 -i ~/stopmotion/frame%04d.jpg -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart animation.mov</code></pre>
-        <p class="note">The <code>%04d</code> pattern matches our four-digit frame names, starting at <code>frame0000.jpg</code>. Each photo plays for 0.2 seconds. We exported H.264 MOV files for sharing and MP4 copies for playback on this page.</p>
+        <h3>Animation 1</h3>
+        <pre class="command"><code>ffmpeg -framerate 5 -start_number 10 \
+        -i ~/stopmotion/frame%04d.jpg -frames:v 26 \
+        -c:v libx264 -crf 18 -pix_fmt yuv420p \
+        -movflags +faststart animation1.mov</code></pre>
+
+        <h3>Animation 2</h3>
+        <pre class="command"><code>ffmpeg -framerate 5 -start_number 36 \
+        -i ~/stopmotion/frame%04d.jpg -frames:v 22 \
+        -c:v libx264 -crf 18 -pix_fmt yuv420p \
+        -movflags +faststart animation2.mov</code></pre>
+
+        <p>These commands reproduce the selected frame ranges and playback rate of our demonstrations. Specifying the starting frame and frame count prevents separate animations from being combined unintentionally.</p>
       </div>
     </div>
   </section>
@@ -111,7 +123,7 @@ finally:
             <a href="media/stop-motion-1.mov?v=5">Download the first stop-motion video</a>.
           </video>
           <h3>Demo 1 &middot; First capture</h3>
-          <p>26 photos from <code>stopmotion.zip</code> (frames 0010&ndash;0035), played at 5 fps (5.2 seconds). The sequence shows the pool balls changing position.</p>
+          <p>The first animation consists of 26 consecutive photographs (frames 0010–0035). At 5 fps, the resulting video has a duration of 5.2 seconds.</p>
           <a class="text-link" href="media/stop-motion-1.mov?v=5" download>Download Demo 1 (.mov) &darr;</a>
         </article>
         <article class="evidence-card">
@@ -120,18 +132,32 @@ finally:
             <a href="media/stop-motion-2.mov?v=5">Download the second stop-motion video</a>.
           </video>
           <h3>Demo 2 &middot; Continued motion</h3>
-          <p>22 photos from <code>stopmotion (1).zip</code> (frames 0036&ndash;0057), played at 5 fps (4.4 seconds). The balls spread out and form a curved line.</p>
+          <p>The second animation consists of 22 consecutive photographs (frames 0036–0057). At 5 fps, the resulting video has a duration of 4.4 seconds.</p>
           <a class="text-link" href="media/stop-motion-2.mov?v=5" download>Download Demo 2 (.mov) &darr;</a>
         </article>
+      </div>
+      <div class="design-notes">
+        <h3>Demonstration Results</h3>
+        <ul>
+          <li><strong>Total frames:</strong> 48</li>
+          <li><strong>Playback rate:</strong> 5 fps</li>
+          <li><strong>Combined video duration:</strong> 9.6 seconds</li>
+          <li><strong>Original video resolution:</strong> 3280 × 2464 pixels</li>
+          <li><strong>Web video resolution:</strong> 1024 × 770 pixels</li>
+        </ul>
       </div>
       <figure class="frame setup-photo">
         <img src="media/stop-motion-setup.jpg" alt="Raspberry Pi and ribbon-connected camera beside the pool table, with a handheld breadboard button and a laptop showing the remote camera preview." width="1600" height="1200" loading="lazy">
         <figcaption>Our capture setup: the Raspberry Pi and camera beside the pool table, a breadboard-mounted button for taking each photo, and a laptop displaying the Pi desktop and camera preview through Raspberry Pi Connect.</figcaption>
       </figure>
       <div class="capture-evidence">
-        <h3>How we captured the frames</h3>
-        <p>We used Raspberry Pi Connect screen sharing to access the Pi desktop remotely and run <code>animation.py</code> in Thonny. The setup photo shows our laptop displaying the remote Pi desktop and the camera preview.</p>
-        <p>Our capture code starts a camera preview, sets up a button on GPIO 17 with a 0.1-second debounce, and saves <code>frame0000.jpg</code>, <code>frame0001.jpg</code>, and so on. Checking for existing filenames avoids overwriting earlier captures; waiting for the button to be released separates each press. Open “View capture script” above to see this logic.</p>
+        <h3>System Evaluation</h3>
+        <p>Both completed animations demonstrate successful integration of the physical shutter button, camera, image storage, and video encoding. The playback rate controls video duration independently of the time required to capture each photograph.</p>
+
+        <h3>Limitations and future improvements</h3>
+        <p>The current system requires manual repositioning of objects and a separate <code>FFmpeg</code> command for video generation. Variations in lighting, camera position, and object displacement can affect animation consistency.</p>
+
+        <p>Future improvements could include an LED to confirm successful image capture, a rigid camera mount, separate output directories for each recording session, and automatic video generation within Python.</p>
       </div>
     </div>
   </section>
@@ -145,7 +171,7 @@ finally:
 </main>
 
 <footer class="site-footer">
-  <div class="container"><p>ENGR 1050 &middot; Push Button Stop Motion</p></div>
+  <div class="container"><p>ENGR 1050 &middot; Stop-Motion Capture System</p></div>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>

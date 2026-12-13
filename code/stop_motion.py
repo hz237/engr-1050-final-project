@@ -1,6 +1,22 @@
 import os
 
-# Use the desktop preview backend shown in the Raspberry Pi screenshots.
+"""
+ENGR 1050 Final Project
+Stop-Motion Capture System
+
+Captures sequential photographs using a GPIO pushbutton.
+
+Adapted from the Raspberry Pi Foundation's Push Button Stop Motion:
+https://projects.raspberrypi.org/en/projects/push-button-stop-motion/0
+
+Modifications include software debouncing, press-and-release 
+detection, automatic directory creation, filename collision
+handling, and resource cleanup.
+
+Source tutorial: CC BY-SA 4.0.
+"""
+
+# Configure the X11-compatible Qt backend for camera preview.
 os.environ["QT_QPA_PLATFORM"] = "xcb"
 
 from gpiozero import Button

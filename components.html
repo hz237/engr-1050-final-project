@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Components | Push Button Stop Motion</title>
+  <title>Components | Stop-Motion Capture System</title>
   <meta name="description" content="Camera, pushbutton, Python libraries, and video tools for a Raspberry Pi stop-motion project.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="site-header">
   <div class="container">
-    <a class="brand" href="index.html"><span class="brand-mark">PS</span>Push Button Stop Motion</a>
+    <a class="brand" href="index.html"><span class="brand-mark">PS</span>Stop-Motion Capture System</a>
     <nav class="site-nav" aria-label="Pages">
       <a href="index.html">Overview</a>
       <a href="components.html" aria-current="page">Components</a>
-      <a href="demo.html">Final demo</a>
+      <a href="demo.html">Final Demo</a>
     </nav>
   </div>
 </header>
@@ -23,8 +23,8 @@
   <section class="hero page-hero">
     <div class="container">
       <p class="eyebrow">Build</p>
-      <h1>The parts behind each frame.</h1>
-      <p class="lede">The Raspberry Pi controls the camera, waits for a GPIO button press, and stores each image in sequence.</p>
+      <h1>Hardware and Software Integration</h1>
+      <p class="lede">Our system integrates digital input detection, camera control, automated image storage, and video encoding to convert physical button presses into a finished stop-motion animation.</p>
       <nav class="component-nav" aria-label="Components on this page">
         <a href="#button">Pushbutton</a><a href="#camera">Camera</a><a href="#capture">Python</a><a href="#render">Render</a>
       </nav>
@@ -38,8 +38,11 @@
         <h2>Pushbutton, breadboard, and jumper wires</h2>
         <div class="component-layout">
           <div class="component-description">
-        <p>The momentary button connects GPIO&nbsp;17 to GND through the breadboard and jumper wires. The button lets us request a photo while leaving the camera in place.</p>
-        <p>Our script uses <code>Button(17, bounce_time=0.1)</code> to debounce the input. It waits for a press, takes a photo, then waits for release before accepting another press.</p>
+        <p>The momentary pushbutton connects GPIO 17 to ground through the breadboard and jumper wires. A separate shutter button allows us to capture photographs without disturbing the camera.</p>
+
+        <p>The Raspberry Pi's internal pull-up resistor maintains a logic HIGH when the button is released. Pressing the button connects GPIO 17 to ground, producing a logic LOW that the program detects.</p>
+
+        <p>Mechanical switches can produce multiple rapid electrical transitions during a single press, known as contact bounce. We implemented a 0.1-second software debounce interval and required the button to be released before accepting another capture request.</p>
 
           </div>
           <div class="component-evidence">
@@ -47,7 +50,7 @@
           <img src="media/pushbutton-wiring.png" alt="Pushbutton wiring diagram: one button contact connects to GPIO 17, and the other connects to GND on the Raspberry Pi." width="1000" height="375" loading="lazy">
           <figcaption>Button wiring: the orange lead connects GPIO 17 to one side of the button, and the black lead connects the other side to GND. Diagram from the <a href="https://github.com/raspberrypilearning/push-button-stop-motion/blob/master/en/step_4.md">Raspberry Pi Foundation tutorial</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption>
         </figure>
-        <p>Pressing the button completes the connection between GPIO 17 and ground. <code>gpiozero</code> detects that press and the script captures the next numbered photo.</p>
+        <p>The program uses the change in GPIO state to trigger image acquisition, converting a physical input into a software-controlled action.</p>
         <a class="text-link" href="#camera-circuit">See the full circuit and camera preview below &darr;</a>
           </div>
         </div>
@@ -55,12 +58,14 @@
 
       <article class="component" id="camera">
         <p class="component-num">02 / CAMERA</p>
-        <h2>Camera Module</h2>
+        <h2>Raspberry Pi and Camera Module</h2>
         <div class="component-layout">
           <div class="component-description">
-            <p>The Camera Module connects to the Raspberry Pi through a ribbon cable. The Pi runs our Python program, reads the pushbutton input, and captures still photos through <code>picamzero.Camera</code>.</p>
-            <p>We use Raspberry Pi Connect on a laptop to access the Pi desktop and run <code>animation.py</code> in Thonny. The live camera preview lets us check the scene before pressing the button for each photo.</p>
-            <p>The photo shows the complete setup together: the Raspberry Pi, camera and ribbon cable, breadboard button and jumper wires, and the laptop displaying the remote camera preview.</p>
+            <p>The Raspberry Pi serves as the central controller. It coordinates digital input detection, camera operation, and image storage. The Camera Module connects to the Pi through a ribbon cable and captures still images when instructed by the Python program.</p>
+
+            <p>We accessed the Raspberry Pi desktop remotely using Raspberry Pi Connect and ran our Python program in Thonny. The live preview allowed us to monitor the composition of each frame while repositioning the pool balls.</p>
+
+            <p>Maintaining a consistent camera position minimizes unintended background movement between frames. Separating the shutter button from the camera helps reduce disturbances during image acquisition.</p>
           </div>
           <div class="component-evidence">
             <figure class="frame" id="camera-circuit">
@@ -73,20 +78,20 @@
 
       <article class="component" id="capture">
         <p class="component-num">03 / CAPTURE</p>
-        <h2>Python, picamzero, and gpiozero</h2>
-        <p>We ran <code>animation.py</code> in Thonny through Raspberry Pi Connect. The code below is transcribed from our capture-script screenshots: the first part prepares the camera and button, and the second captures a numbered photo after each press.</p>
+        <h2>Python-based capture and file management</h2>
+
+        <p>Our Python program integrates <code>gpiozero</code> for digital input detection and <code>picamzero</code> for camera control. We adapted the original tutorial's capture loop to improve input reliability, automate file organization, and preserve previously captured photographs.</p>
         <div class="component-code-grid">
           <section aria-labelledby="code-setup-title">
             <h3 id="code-setup-title">1. Prepare the camera and input</h3>
-            <p><code>picamzero.Camera</code> starts the preview. <code>gpiozero.Button</code> listens on GPIO 17 with a 0.1-second debounce. The script creates the output folder automatically.</p>
+            <p>The initialization stage configures the graphical preview backend, creates the output directory, initializes the camera, and configures GPIO 17 as a debounced button input.</p>
             <pre><code class="language-python">import os
 os.environ[&quot;QT_QPA_PLATFORM&quot;] = &quot;xcb&quot;
 
 from picamzero import Camera
 from gpiozero import Button
-from time import sleep
 
-folder = &quot;/home/ruthzhao/stopmotion&quot;
+folder = os.path.expanduser(&quot;~/stopmotion&quot;);
 os.makedirs(folder, exist_ok=True)
 print(&quot;Folder created:&quot;, folder)
 
@@ -99,7 +104,7 @@ print(&quot;Ready, press button to capture frame&quot;)</code></pre>
           </section>
           <section aria-labelledby="code-loop-title">
             <h3 id="code-loop-title">2. Save one frame per press</h3>
-            <p>The loop waits for a press, finds the next unused filename, saves the photo, and waits for release. The <code>:04d</code> format keeps filenames in order, while the existence check protects earlier photos.</p>
+            <p>The program waits for a button press, checks whether the proposed filename already exists, and advances the frame counter until an unused filename is found. After capturing the photograph, the program waits for the button to be released before accepting another input.</p>
             <pre><code class="language-python">while True:
     button.wait_for_press()
     filename = f&quot;{folder}/frame{frame:04d}.jpg&quot;
@@ -110,18 +115,31 @@ print(&quot;Ready, press button to capture frame&quot;)</code></pre>
     print(f&quot;Captured {filename}&quot;)
     frame += 1
     button.wait_for_release()</code></pre>
-          </section>
+            </section>
+        </div>
+        <div class="design-notes">
+          <h3>Software design considerations</h3>
+          <ul>
+            <li><strong>Input reliability:</strong> Debouncing reduces unintended triggers from switch bounce.</li>
+            <li><strong>Capture control:</strong> Press-and-release detection prevents repeated captures while the button is held.</li>
+            <li><strong>Data preservation:</strong> Filename checks prevent overwriting existing images.</li>
+            <li><strong>Portability:</strong> The output path adapts to the user's home directory.</li>
+            <li><strong>Resource management:</strong> The script closes the preview and GPIO interface upon exiting the capture loop.</li>
+          </ul>
         </div>
         <p class="note">The saved frames shown below are outputs of this capture workflow. Our <a href="code/stop_motion.py">downloadable capture script</a> uses <code>~/stopmotion</code> for portability and adds preview cleanup when stopped.</p>
       </article>
 
       <article class="component" id="render">
         <p class="component-num">04 / RENDER</p>
-        <h2>FFmpeg and video playback</h2>
+        <h2>Image sequencing and video encoding</h2>
         <div class="component-layout">
           <div class="component-description">
-        <p><code>ffmpeg</code> encodes the ordered JPEGs as a video. Our web previews use H.264 MP4; MOV copies are available for sharing. At 5 fps, each photo is displayed for 0.2 seconds.</p>
+        <p>Stop-motion animation creates apparent movement by displaying independently captured still images in rapid succession. We used FFmpeg to encode selected JPEG sequences into H.264 videos at 5 fps, displaying each photograph for 0.2 seconds.</p>
+
+        <p>Specifying the starting frame and total frame count allows multiple animations to be generated from a shared image directory.</p>
         <pre class="command"><code>ffmpeg -framerate 5 -start_number 10 -i ~/stopmotion/frame%04d.jpg -frames:v 26 -c:v libx264 -pix_fmt yuv420p -movflags +faststart animation.mp4</code></pre>
+
 
           </div>
           <div class="component-evidence">
@@ -149,7 +167,8 @@ print(&quot;Ready, press button to capture frame&quot;)</code></pre>
 </main>
 
 <footer class="site-footer">
-  <div class="container"><p>ENGR 1050 &middot; Push Button Stop Motion</p></div>
+  <div class="container"><p>ENGR 1050 &middot; Stop-Motion Capture System</p></div>
 </footer>
 </body>
 </html>
+
